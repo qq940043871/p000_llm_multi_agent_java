@@ -1,0 +1,45 @@
+package com.multiagent.entity;
+
+import com.multiagent.common.entity.BaseEntity;
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Entity
+@Table(name = "t_workspace")
+public class WorkspaceEntity extends BaseEntity {
+
+    @Column(nullable = false, length = 128)
+    private String name;
+
+    @Column(length = 512)
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32, nullable = false)
+    private CollaborationMode mode = CollaborationMode.ROUTING;
+
+    @Column(columnDefinition = "TEXT")
+    private String agentBindings;
+
+    @Column(columnDefinition = "TEXT")
+    private String dispatchRules;
+
+    @Column(columnDefinition = "TEXT")
+    private String outputConfig;
+
+    @Column(columnDefinition = "TEXT")
+    private String sharedContext;
+
+    @Column(columnDefinition = "TEXT")
+    private String toolPermissions;
+
+    public enum CollaborationMode {
+        ROUTING, SEQUENTIAL, PARALLEL, SUPERVISOR
+    }
+}

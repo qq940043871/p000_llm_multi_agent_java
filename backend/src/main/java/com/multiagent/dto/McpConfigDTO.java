@@ -1,0 +1,20 @@
+package com.multiagent.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class McpConfigDTO {
+
+    @NotBlank(message = "名称不能为空")
+    private String name;
+
+    private String description;
+    private String provider;
+    private String apiKeyRef;
+    private String baseUrl;
+    private String parameters;
+    private String rateLimitConfig;
+    private String extraConfig;
+    private Boolean enabled;
+}
