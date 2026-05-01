@@ -15,10 +15,14 @@ public interface AgentRepository extends JpaRepository<AgentEntity, Long> {
 
     Page<AgentEntity> findByStatusNot(AgentEntity.Status status, Pageable pageable);
 
+    List<AgentEntity> findByStatusNot(AgentEntity.Status status);
+
     @Query("SELECT a FROM AgentEntity a WHERE a.status <> 'DELETED' AND " +
            "(LOWER(a.name) LIKE LOWER(CONCAT('%',:keyword,'%')) OR " +
            "LOWER(a.description) LIKE LOWER(CONCAT('%',:keyword,'%')))")
     Page<AgentEntity> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
 
     long countByStatusNot(AgentEntity.Status status);
+
+    long countByIsDefaultTrue();
 }

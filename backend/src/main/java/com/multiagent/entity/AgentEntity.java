@@ -37,7 +37,7 @@ public class AgentEntity extends BaseEntity {
     private String modelName;
 
     @Column(length = 256)
-    private String mcpConfigId;
+    private String modelConfigId;
 
     private Double temperature;
 
@@ -59,6 +59,9 @@ public class AgentEntity extends BaseEntity {
 
     @Column(length = 128)
     private String version;
+
+    @Column(nullable = false)
+    private Boolean isDefault = false;
 
     public enum AgentType {
         REACT, FUNCTION_CALLING, SIMPLE

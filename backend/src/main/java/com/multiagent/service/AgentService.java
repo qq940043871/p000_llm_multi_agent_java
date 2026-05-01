@@ -2,6 +2,7 @@ package com.multiagent.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
+import com.multiagent.common.exception.ForbiddenException;
 import com.multiagent.common.result.PageResult;
 import com.multiagent.dto.AgentDTO;
 import com.multiagent.entity.AgentEntity;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Flux;
 
 import java.util.HashMap;
 import java.util.List;
@@ -85,6 +87,9 @@ public class AgentService {
     @Transactional
     public void delete(Long id) {
         AgentEntity entity = getById(id);
+        if (Boolean.TRUE.equals(entity.getIsDefault())) {
+            throw new ForbiddenException("默认智能体不允许删除: " + entity.getName());
+        }
         entity.setStatus(AgentEntity.Status.DELETED);
         agentRepository.save(entity);
     }
@@ -132,6 +137,29 @@ public class AgentService {
                     ChatMessageEntity.MessageType.SYSTEM, "执行错误: " + e.getMessage(), null));
         }
         return result;
+    }
+
+    public Map<String, Object> runAgentStreamPrepare(Long agentId, String input, String threadId) {
+        AgentEntity agent = getById(agentId);
+        if (threadId == null || threadId.isBlank()) {
+            threadId = UUID.randomUUID().toString();
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("threadId", threadId);
+        result.put("agentId", agentId);
+        result.put("agentName", agent.getName());
+
+        chatMessageRepository.save(buildMessage(threadId, agentId,
+                ChatMessageEntity.MessageType.USER, input, null));
+
+        return result;
+    }
+
+    @Transactional
+    public void saveFinalMessage(String threadId, Long agentId, String content) {
+        chatMessageRepository.save(buildMessage(threadId, agentId,
+                ChatMessageEntity.MessageType.ASSISTANT, content, null));
     }
 
     public List<ChatMessageEntity> getChatHistory(String threadId) {

@@ -65,6 +65,6 @@ public class ToolEntity extends BaseEntity {
     }
 
     public enum ToolCategory {
-        BUILTIN_VIDEO, BUILTIN_IMAGE, CUSTOM
+        BUILTIN_VIDEO, BUILTIN_IMAGE, BUILTIN_WECHAT, CUSTOM
     }
 }

@@ -39,6 +39,7 @@ public class ToolService {
         List<ToolEntity> builtins = new ArrayList<>();
         builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_VIDEO, ToolEntity.Status.DELETED));
         builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_IMAGE, ToolEntity.Status.DELETED));
+        builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_WECHAT, ToolEntity.Status.DELETED));
         return builtins;
     }
 
@@ -107,6 +108,11 @@ public class ToolService {
             result.put("parameters", request.getParameters());
             result.put("status", "simulated_success");
             result.put("provider", "volcengine");
+        } else if (tool.getCategory() == ToolEntity.ToolCategory.BUILTIN_WECHAT) {
+            result.put("message", "内置工具测试 - 对接微信公众号API");
+            result.put("parameters", request.getParameters());
+            result.put("status", "simulated_success");
+            result.put("provider", "wechat");
         } else {
             result.put("parameters", request.getParameters());
             result.put("status", "ready_for_execution");
@@ -115,34 +121,5 @@ public class ToolService {
         return result;
     }
 
-    @Transactional
-    public void initBuiltinTools() {
-        if (toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_VIDEO, ToolEntity.Status.DELETED).isEmpty()) {
-            ToolEntity videoTool = new ToolEntity();
-            videoTool.setName("火山引擎视频生成");
-            videoTool.setDescription("调用火山引擎视频模型API生成视频");
-            videoTool.setFunctionName("volcengine_video_generate");
-            videoTool.setToolType(ToolEntity.ToolType.FUNCTION);
-            videoTool.setCategory(ToolEntity.ToolCategory.BUILTIN_VIDEO);
-            videoTool.setProvider("volcengine");
-            videoTool.setInputSchema("{\"type\":\"object\",\"properties\":{\"prompt\":{\"type\":\"string\",\"description\":\"视频描述\"},\"duration\":{\"type\":\"integer\",\"description\":\"视频时长(秒)\",\"default\":5}},\"required\":[\"prompt\"]}");
-            videoTool.setOutputSchema("{\"type\":\"object\",\"properties\":{\"video_url\":{\"type\":\"string\"},\"task_id\":{\"type\":\"string\"}}}");
-            videoTool.setVersion("1.0.0");
-            toolRepository.save(videoTool);
-        }
 
-        if (toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_IMAGE, ToolEntity.Status.DELETED).isEmpty()) {
-            ToolEntity imageTool = new ToolEntity();
-            imageTool.setName("火山引擎图片生成");
-            imageTool.setDescription("调用火山引擎图片模型API生成图片");
-            imageTool.setFunctionName("volcengine_image_generate");
-            imageTool.setToolType(ToolEntity.ToolType.FUNCTION);
-            imageTool.setCategory(ToolEntity.ToolCategory.BUILTIN_IMAGE);
-            imageTool.setProvider("volcengine");
-            imageTool.setInputSchema("{\"type\":\"object\",\"properties\":{\"prompt\":{\"type\":\"string\",\"description\":\"图片描述\"},\"size\":{\"type\":\"string\",\"description\":\"图片尺寸\",\"default\":\"1024x1024\"}},\"required\":[\"prompt\"]}");
-            imageTool.setOutputSchema("{\"type\":\"object\",\"properties\":{\"image_url\":{\"type\":\"string\"},\"task_id\":{\"type\":\"string\"}}}");
-            imageTool.setVersion("1.0.0");
-            toolRepository.save(imageTool);
-        }
-    }
 }

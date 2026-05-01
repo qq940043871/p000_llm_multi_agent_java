@@ -1,7 +1,9 @@
 package com.multiagent.config;
 
-import com.multiagent.service.McpConfigService;
-import com.multiagent.service.ToolService;
+import com.multiagent.config.agent.AgentInitializer;
+import com.multiagent.config.tool.ToolInitializer;
+import com.multiagent.config.workspace.WorkspaceInitializer;
+import com.multiagent.service.ModelConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -12,14 +14,18 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
-    private final McpConfigService mcpConfigService;
-    private final ToolService toolService;
+    private final ModelConfigService modelConfigService;
+    private final AgentInitializer agentInitializer;
+    private final ToolInitializer toolInitializer;
+    private final WorkspaceInitializer workspaceInitializer;
 
     @Override
     public void run(String... args) {
         log.info("Initializing default data...");
-        mcpConfigService.initDefaultConfigs();
-        toolService.initBuiltinTools();
+        modelConfigService.initDefaultConfigs();
+        toolInitializer.initBuiltinTools();
+        agentInitializer.initDefaultAgents();
+        workspaceInitializer.initDefaultWorkspaces();
         log.info("Default data initialization completed.");
     }
 }

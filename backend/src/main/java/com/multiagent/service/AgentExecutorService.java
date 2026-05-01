@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -37,8 +38,7 @@ public class AgentExecutorService {
                     input,
                     toolDefs,
                     agent.getTemperature(),
-                    agent.getMaxTokens()
-            );
+                    agent.getMaxTokens());
 
             result.setOutput((String) response.getOrDefault("content", ""));
             result.setThinking((String) response.getOrDefault("thinking", ""));
@@ -52,6 +52,25 @@ public class AgentExecutorService {
         }
 
         return result;
+    }
+
+    public Flux<String> executeStream(AgentEntity agent, String input, String threadId) {
+        try {
+            List<Map<String, Object>> toolDefs = resolveToolDefinitions(agent);
+            String systemPrompt = buildSystemPrompt(agent);
+
+            return modelProviderService.chatStream(
+                    agent.getProvider(),
+                    agent.getModelName(),
+                    systemPrompt,
+                    input,
+                    toolDefs,
+                    agent.getTemperature(),
+                    agent.getMaxTokens());
+        } catch (Exception e) {
+            log.error("Agent stream execution error for agent {}: {}", agent.getId(), e.getMessage(), e);
+            return Flux.just("执行异常: " + e.getMessage());
+        }
     }
 
     private List<Map<String, Object>> resolveToolDefinitions(AgentEntity agent) {

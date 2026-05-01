@@ -39,6 +39,9 @@ public class WorkspaceEntity extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String toolPermissions;
 
+    @Column(nullable = false)
+    private Boolean isDefault = false;
+
     public enum CollaborationMode {
         ROUTING, SEQUENTIAL, PARALLEL, SUPERVISOR
     }

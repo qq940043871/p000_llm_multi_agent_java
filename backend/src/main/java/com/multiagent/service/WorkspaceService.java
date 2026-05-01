@@ -68,6 +68,9 @@ public class WorkspaceService {
     @Transactional
     public void delete(Long id) {
         WorkspaceEntity entity = getById(id);
+        if (Boolean.TRUE.equals(entity.getIsDefault())) {
+            throw new RuntimeException("默认工作空间不可删除: " + entity.getName());
+        }
         entity.setStatus(WorkspaceEntity.Status.DELETED);
         workspaceRepository.save(entity);
     }

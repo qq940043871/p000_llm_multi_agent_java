@@ -17,7 +17,7 @@ public class AgentDTO {
     private String type;
     private String provider;
     private String modelName;
-    private String mcpConfigId;
+    private String modelConfigId;
     private Double temperature;
     private Integer maxTokens;
     private String systemPrompt;

@@ -24,11 +24,17 @@ public class CollaborationEngineImpl implements CollaborationEngine {
     @Override
     public Map<String, Object> execute(WorkspaceEntity workspace, String input, String threadId) {
         log.info("Executing workspace: {}, mode: {}, threadId: {}", workspace.getName(), workspace.getMode(), threadId);
-        return switch (workspace.getMode()) {
-            case ROUTING -> routingStrategy.execute(workspace, input, threadId);
-            case SEQUENTIAL -> sequentialStrategy.execute(workspace, input, threadId);
-            case PARALLEL -> parallelStrategy.execute(workspace, input, threadId);
-            case SUPERVISOR -> supervisorStrategy.execute(workspace, input, threadId);
-        };
+        switch (workspace.getMode()) {
+            case ROUTING:
+                return routingStrategy.execute(workspace, input, threadId);
+            case SEQUENTIAL:
+                return sequentialStrategy.execute(workspace, input, threadId);
+            case PARALLEL:
+                return parallelStrategy.execute(workspace, input, threadId);
+            case SUPERVISOR:
+                return supervisorStrategy.execute(workspace, input, threadId);
+            default:
+                throw new IllegalArgumentException("Unknown collaboration mode: " + workspace.getMode());
+        }
     }
 }

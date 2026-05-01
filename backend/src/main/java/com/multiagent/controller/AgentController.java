@@ -5,20 +5,26 @@ import com.multiagent.common.result.R;
 import com.multiagent.dto.AgentDTO;
 import com.multiagent.entity.AgentEntity;
 import com.multiagent.entity.ChatMessageEntity;
+import com.multiagent.service.AgentExecutorService;
 import com.multiagent.service.AgentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/v1/agents")
 @RequiredArgsConstructor
 public class AgentController {
 
     private final AgentService agentService;
+    private final AgentExecutorService agentExecutorService;
 
     @GetMapping
     public R<PageResult<AgentEntity>> list(
@@ -66,6 +72,25 @@ public class AgentController {
             @RequestParam String input,
             @RequestParam(required = false) String threadId) {
         return R.ok(agentService.runAgent(id, input, threadId));
+    }
+
+    @GetMapping(value = "/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> stream(
+            @PathVariable Long id,
+            @RequestParam String input,
+            @RequestParam(required = false) String threadId) {
+        AgentEntity agent = agentService.getById(id);
+        Map<String, Object> prepare = agentService.runAgentStreamPrepare(id, input, threadId);
+        String finalThreadId = (String) prepare.get("threadId");
+
+        StringBuilder fullContent = new StringBuilder();
+        return agentExecutorService.executeStream(agent, input, finalThreadId)
+                .doOnNext(fullContent::append)
+                .doOnComplete(() -> {
+                    agentService.saveFinalMessage(finalThreadId, id, fullContent.toString());
+                    log.info("Stream completed, saved {} characters", fullContent.length());
+                })
+                .doOnError(err -> log.error("Stream error", err));
     }
 
     @GetMapping("/chat-history/{threadId}")

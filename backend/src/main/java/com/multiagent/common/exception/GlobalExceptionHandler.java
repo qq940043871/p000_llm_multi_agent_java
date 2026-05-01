@@ -23,6 +23,12 @@ public class GlobalExceptionHandler {
         return R.fail(400, e.getMessage());
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public R<Void> handleForbiddenException(ForbiddenException e) {
+        return R.fail(403, e.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public R<Void> handleValidationException(MethodArgumentNotValidException e) {
