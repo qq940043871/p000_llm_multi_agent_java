@@ -190,6 +190,29 @@ const formatJson = (str: string) => {
 .header-right :deep(.ant-input-search .ant-input) {
   border-radius: var(--radius-md);
   height: 36px;
+  background: rgba(17, 26, 51, 0.6) !important;
+  border-color: var(--color-gray-300) !important;
+  color: var(--color-gray-800) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input:focus) {
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12), var(--glow-cyan) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input::placeholder) {
+  color: var(--color-gray-500) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input-search-button) {
+  background: var(--color-primary-500) !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input-search-button:hover) {
+  background: var(--color-primary-400) !important;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.5) !important;
 }
 
 .card-grid {
@@ -223,6 +246,39 @@ const formatJson = (str: string) => {
   color: var(--color-gray-600);
   line-height: 1.6;
   margin-top: var(--space-3);
+}
+
+/* 弹窗赛博朋克风格 */
+::deep(.ant-modal .ant-modal-content) {
+  background: var(--card-bg) !important;
+  backdrop-filter: blur(var(--glass-blur)) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.15) !important;
+}
+
+::deep(.ant-modal .ant-modal-header) {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1) !important;
+}
+
+::deep(.ant-modal .ant-modal-title) {
+  color: var(--color-gray-800) !important;
+  font-weight: var(--font-bold) !important;
+}
+
+::deep(.ant-modal .ant-modal-close) {
+  color: var(--color-gray-500) !important;
+}
+
+::deep(.ant-modal .ant-modal-close:hover) {
+  color: var(--color-primary-500) !important;
+}
+
+::deep(.ant-modal .ant-modal-footer .ant-btn-primary) {
+  background: var(--color-primary-500) !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3) !important;
 }
 
 @media (max-width: 768px) {

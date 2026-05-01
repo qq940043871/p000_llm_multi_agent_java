@@ -6,10 +6,10 @@
 
 <script setup lang="ts">
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
-import type { ThemeConfig } from 'ant-design-vue'
+import { theme } from 'ant-design-vue'
 
-const themeConfig: ThemeConfig = {
-  algorithm: undefined, // 我们用CSS变量覆盖
+const themeConfig = {
+  algorithm: theme.darkAlgorithm,
   token: {
     colorPrimary: '#00F0FF',
     colorInfo: '#00F0FF',
@@ -375,23 +375,13 @@ body {
   color: var(--color-primary-500) !important;
 }
 
-/* 输入框 */
+/* 输入框 — 仅覆盖赛博朋克特效 */
 .ant-input,
 .ant-select-selector,
 .ant-input-number,
 .ant-picker {
   border-radius: var(--radius-sm) !important;
-  border-color: var(--color-gray-300) !important;
-  background: rgba(17, 26, 51, 0.6) !important;
-  color: var(--color-gray-800) !important;
   transition: all var(--duration-fast) var(--ease-default) !important;
-}
-
-.ant-input:hover,
-.ant-select-selector:hover,
-.ant-input-number:hover,
-.ant-picker:hover {
-  border-color: var(--color-primary-400) !important;
 }
 
 .ant-input:focus,
@@ -399,12 +389,7 @@ body {
 .ant-input-focused .ant-select-selector,
 .ant-input-number:focus,
 .ant-picker-focused {
-  border-color: var(--color-primary-500) !important;
-  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12) !important;
-}
-
-.ant-input::placeholder {
-  color: var(--color-gray-400) !important;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15), 0 0 15px rgba(0, 240, 255, 0.2) !important;
 }
 
 /* 标签 */
@@ -491,15 +476,38 @@ body {
 }
 
 .ant-dropdown-menu-item {
-  color: var(--color-gray-600) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
 }
 
 .ant-dropdown-menu-item:hover {
-  background: rgba(0, 240, 255, 0.08) !important;
+  background: rgba(0, 240, 255, 0.15) !important;
 }
 
 .ant-dropdown-menu-item-danger {
   color: var(--color-error-500) !important;
+}
+
+/* Select 下拉菜单 */
+.ant-select-dropdown {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.ant-select-item-option-content {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.ant-select-item-option:hover {
+  background: rgba(0, 240, 255, 0.1) !important;
+}
+
+.ant-select-item-option-selected {
+  background: rgba(0, 240, 255, 0.15) !important;
+}
+
+.ant-select-item-option-selected .ant-select-item-option-content {
+  color: var(--color-primary-500) !important;
 }
 
 /* Popconfirm */

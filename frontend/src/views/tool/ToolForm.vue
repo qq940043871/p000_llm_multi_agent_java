@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="tool-form-page">
     <a-page-header :title="isEdit ? '编辑工具' : '创建工具'" @back="router.back()" />
 
     <a-form :model="form" :label-col="{ span: 4 }" :wrapper-col="{ span: 16 }" @finish="handleSubmit">
@@ -126,42 +126,32 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped>
-:deep(.ant-page-header) {
-  padding: 0 0 24px;
-  margin-bottom: 24px;
-  border-bottom: 2px solid var(--border-color);
+.tool-form-page {
+  animation: fadeInUp 0.4s var(--ease-default);
 }
 
-:deep(.ant-page-header .ant-page-header-heading-title) {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
+::deep(.ant-page-header) {
+  padding: 0 0 var(--space-5);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1);
 }
 
-:deep(.ant-page-header .ant-page-header-back) {
-  color: var(--primary-color);
+::deep(.ant-page-header .ant-page-header-heading-title) {
+  font-size: var(--text-2xl) !important;
+  font-weight: var(--font-bold) !important;
 }
 
-:deep(.ant-form-item-label > label) {
-  font-weight: 600;
-  color: var(--text-primary);
+::deep(.ant-page-header .ant-page-header-back:hover) {
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
 }
 
-:deep(.ant-radio-button-wrapper) {
-  border-radius: var(--radius-sm);
-  margin-right: 8px;
-  border: 2px solid var(--border-color);
-  transition: all var(--transition-fast);
+::deep(.ant-radio-button-wrapper) {
+  border-radius: var(--radius-sm) !important;
+  margin-right: var(--space-2);
+  transition: all var(--duration-fast);
 }
 
-:deep(.ant-radio-button-wrapper:hover) {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-}
-
-:deep(.ant-radio-button-wrapper-checked) {
-  border-color: var(--primary-color) !important;
-  color: var(--primary-color) !important;
-  box-shadow: 0 0 0 2px rgba(255, 159, 67, 0.15);
+::deep(.ant-radio-button-wrapper-checked) {
+  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15), 0 0 10px rgba(0, 240, 255, 0.2);
 }
 </style>

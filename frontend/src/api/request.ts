@@ -4,7 +4,7 @@ import type { R } from './types'
 
 const request = axios.create({
   baseURL: '/api',
-  timeout: 60000,
+  timeout: 600000,
   headers: {
     'Content-Type': 'application/json',
   },

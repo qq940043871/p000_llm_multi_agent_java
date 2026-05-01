@@ -161,6 +161,29 @@ const handleToggle = async (id: number) => {
 .header-right :deep(.ant-input-search .ant-input) {
   border-radius: var(--radius-md);
   height: 36px;
+  background: rgba(17, 26, 51, 0.6) !important;
+  border-color: var(--color-gray-300) !important;
+  color: var(--color-gray-800) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input:focus) {
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12), var(--glow-cyan) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input::placeholder) {
+  color: var(--color-gray-500) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input-search-button) {
+  background: var(--color-primary-500) !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3) !important;
+}
+
+.header-right :deep(.ant-input-search .ant-input-search-button:hover) {
+  background: var(--color-primary-400) !important;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.5) !important;
 }
 
 .card-grid {

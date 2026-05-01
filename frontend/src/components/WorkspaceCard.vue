@@ -4,7 +4,10 @@
       <div class="ws-icon" :style="{ background: modeGradient }">
         <ClusterOutlined />
       </div>
-      <div class="ws-mode-badge" :class="modeClass">{{ modeLabel }}</div>
+      <div class="ws-badges">
+        <div v-if="workspace.isDefault" class="ws-default-badge">默认</div>
+        <div class="ws-mode-badge" :class="modeClass">{{ modeLabel }}</div>
+      </div>
     </div>
     <h3 class="ws-name text-truncate">{{ workspace.name }}</h3>
     <p class="ws-desc text-clamp-2">{{ workspace.description || '暂无描述' }}</p>
@@ -21,9 +24,10 @@
     <div class="ws-actions">
       <a-button size="small" type="primary" @click="$emit('execute', workspace)">执行任务</a-button>
       <a-button size="small" @click="$emit('edit', workspace)">编辑</a-button>
-      <a-popconfirm title="确认删除？" @confirm="$emit('delete', workspace)">
+      <a-popconfirm v-if="!workspace.isDefault" title="确认删除？" @confirm="$emit('delete', workspace)">
         <a-button size="small" danger>删除</a-button>
       </a-popconfirm>
+      <a-button v-else size="small" danger disabled>删除</a-button>
     </div>
   </div>
 </template>
@@ -78,6 +82,12 @@ const formatTime = (t?: string) => {
   margin-bottom: var(--space-4);
 }
 
+.ws-badges {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
 .ws-icon {
   width: 44px;
   height: 44px;
@@ -95,6 +105,15 @@ const formatTime = (t?: string) => {
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   font-weight: var(--font-semibold);
+}
+
+.ws-default-badge {
+  font-size: var(--text-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-warning-500);
+  background: rgba(255, 204, 0, 0.1);
 }
 
 .ws-mode-badge.routing { color: var(--color-primary-500); background: rgba(0, 240, 255, 0.1); }

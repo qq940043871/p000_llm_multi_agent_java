@@ -29,6 +29,7 @@ export interface Agent {
   maxIterations: number
   hooksConfig: string
   version: string
+  isDefault: boolean
   status: string
   createdAt: string
   updatedAt: string
@@ -133,6 +134,7 @@ export interface Workspace {
   outputConfig: string
   sharedContext: string
   toolPermissions: string
+  isDefault: boolean
   status: string
   createdAt: string
   updatedAt: string

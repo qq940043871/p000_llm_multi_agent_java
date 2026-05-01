@@ -4,7 +4,8 @@
       <div class="tool-icon" :style="{ background: iconBg }">
         <ToolOutlined v-if="tool.category === 'CUSTOM'" />
         <VideoCameraOutlined v-else-if="tool.category === 'BUILTIN_VIDEO'" />
-        <PictureOutlined v-else />
+        <PictureOutlined v-else-if="tool.category === 'BUILTIN_IMAGE'" />
+        <MessageOutlined v-else />
       </div>
       <div class="tool-type-badge" :class="categoryClass">{{ categoryLabel }}</div>
     </div>
@@ -36,19 +37,19 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ToolOutlined, VideoCameraOutlined, PictureOutlined } from '@ant-design/icons-vue'
+import { ToolOutlined, VideoCameraOutlined, PictureOutlined, MessageOutlined } from '@ant-design/icons-vue'
 import type { Tool } from '@/api/types'
 
 const props = defineProps<{ tool: Tool }>()
 defineEmits(['test', 'edit', 'delete'])
 
 const categoryLabel = computed(() => {
-  const map: Record<string, string> = { BUILTIN_VIDEO: '内置·视频', BUILTIN_IMAGE: '内置·图片', CUSTOM: '自定义' }
+  const map: Record<string, string> = { BUILTIN_VIDEO: '内置·视频', BUILTIN_IMAGE: '内置·图片', BUILTIN_WECHAT: '内置·公众号', CUSTOM: '自定义' }
   return map[props.tool.category] || props.tool.category
 })
 
 const categoryClass = computed(() => {
-  const map: Record<string, string> = { BUILTIN_VIDEO: 'builtin', BUILTIN_IMAGE: 'builtin', CUSTOM: 'custom' }
+  const map: Record<string, string> = { BUILTIN_VIDEO: 'builtin', BUILTIN_IMAGE: 'builtin', BUILTIN_WECHAT: 'builtin', CUSTOM: 'custom' }
   return map[props.tool.category] || 'custom'
 })
 
@@ -56,6 +57,7 @@ const iconBg = computed(() => {
   const map: Record<string, string> = {
     BUILTIN_VIDEO: 'linear-gradient(135deg, #D946EF 0%, #7B3FC0 100%)',
     BUILTIN_IMAGE: 'linear-gradient(135deg, #FF3366 0%, #CC0033 100%)',
+    BUILTIN_WECHAT: 'linear-gradient(135deg, #07C160 0%, #06AD56 100%)',
     CUSTOM: 'linear-gradient(135deg, #00F0FF 0%, #0088AA 100%)',
   }
   return map[props.tool.category] || 'linear-gradient(135deg, #00F0FF 0%, #0088AA 100%)'

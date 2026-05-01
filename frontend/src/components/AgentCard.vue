@@ -17,6 +17,7 @@
       </div>
       <p class="card-desc text-clamp-2">{{ agent.description || '暂无描述' }}</p>
       <div class="card-tags">
+        <span v-if="agent.isDefault" class="zs-tag tag-warning">默认</span>
         <span class="zs-tag" :class="`tag-${agent.status === 'ENABLED' ? 'success' : 'error'}`">
           {{ agent.status === 'ENABLED' ? '启用' : '禁用' }}
         </span>
@@ -55,7 +56,7 @@
               <a-menu-item key="toggle">
                 {{ agent.status === 'ENABLED' ? '禁用' : '启用' }}
               </a-menu-item>
-              <a-menu-item key="delete" danger>
+              <a-menu-item v-if="!agent.isDefault" key="delete" danger>
                 <DeleteOutlined /> 删除
               </a-menu-item>
             </a-menu>
@@ -101,7 +102,8 @@ const statusClass = computed(() => props.agent.status === 'ENABLED' ? 'active' :
 const providerLabel = computed(() => {
   const map: Record<string, string> = {
     VOLCENGINE_CODING_PLAN: '火山引擎',
-    XIAOMI_CODING_PLAN: '小米CP',
+    XIAOMI_CODING_PLAN: '小米',
+    XIAOMI: '小米',
   }
   return map[props.agent.provider] || props.agent.provider || '-'
 })
@@ -278,6 +280,12 @@ const formatTime = (t?: string) => {
 .tag-info {
   color: var(--color-accent-500);
   background: rgba(217, 70, 239, 0.1);
+}
+
+.tag-warning {
+  color: var(--color-warning-500, #FFB800);
+  background: rgba(255, 184, 0, 0.1);
+  border: 1px solid rgba(255, 184, 0, 0.2);
 }
 
 .tag-default {

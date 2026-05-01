@@ -208,6 +208,39 @@ const handleModalSubmit = async () => {
   padding-bottom: var(--space-4);
 }
 
+/* 弹窗赛博朋克风格 */
+::deep(.ant-modal .ant-modal-content) {
+  background: var(--card-bg) !important;
+  backdrop-filter: blur(var(--glass-blur)) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.15) !important;
+}
+
+::deep(.ant-modal .ant-modal-header) {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1) !important;
+}
+
+::deep(.ant-modal .ant-modal-title) {
+  color: var(--color-gray-800) !important;
+  font-weight: var(--font-bold) !important;
+}
+
+::deep(.ant-modal .ant-modal-close) {
+  color: var(--color-gray-500) !important;
+}
+
+::deep(.ant-modal .ant-modal-close:hover) {
+  color: var(--color-primary-500) !important;
+}
+
+::deep(.ant-modal .ant-modal-footer .ant-btn-primary) {
+  background: var(--color-primary-500) !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3) !important;
+}
+
 @media (max-width: 768px) {
   .card-grid {
     grid-template-columns: 1fr;
