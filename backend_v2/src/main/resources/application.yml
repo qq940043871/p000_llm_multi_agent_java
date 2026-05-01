@@ -1,0 +1,68 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  # 增加服务器超时时间
+  tomcat:
+    connection-timeout: 300000
+
+spring:
+  application:
+    name: multi-agent-platform-v2
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioSpeechAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiEmbeddingAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration
+  datasource:
+    url: jdbc:h2:file:./data/multiagent_v2;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+  ai:
+    openai:
+      api-key: ${XIAOMI_API_KEY:sk-placeholder}
+      base-url: ${XIAOMI_BASE_URL:https://token-plan-cn.xiaomimimo.com}
+      chat:
+        options:
+          model: ${XIAOMI_MODEL:mimo-v2.5-pro}
+          temperature: 0.7
+          max-tokens: 4096
+      # 增加 HTTP 客户端超时配置
+      rest-client:
+        request-timeout: 300000
+        connect-timeout: 60000
+        read-timeout: 300000
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+logging:
+  level:
+    com.multiagent: DEBUG
+    org.springframework.ai: DEBUG

@@ -8,8 +8,8 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "t_mcp_config")
-public class McpConfigEntity extends BaseEntity {
+@Table(name = "t_model_config")
+public class ModelConfigEntity extends BaseEntity {
 
     @Column(nullable = false, length = 128)
     private String name;

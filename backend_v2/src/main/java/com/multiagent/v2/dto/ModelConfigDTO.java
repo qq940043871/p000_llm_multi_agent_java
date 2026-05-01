@@ -1,10 +1,10 @@
-package com.multiagent.dto;
+package com.multiagent.v2.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
-public class McpConfigDTO {
+public class ModelConfigDTO {
 
     @NotBlank(message = "名称不能为空")
     private String name;
