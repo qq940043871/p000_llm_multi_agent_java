@@ -46,6 +46,9 @@ public class AgentEntity extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String toolIds;
 
+    @Column(columnDefinition = "TEXT")
+    private String skillIds;
+
     @Column(length = 64)
     private String memoryType;
 

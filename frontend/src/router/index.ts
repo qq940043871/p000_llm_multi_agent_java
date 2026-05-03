@@ -87,6 +87,18 @@ const router = createRouter({
           component: () => import('@/views/workspace/WorkspaceExecute.vue'),
           meta: { title: '执行任务' },
         },
+        {
+          path: 'skill-store',
+          name: 'SkillStore',
+          component: () => import('@/views/skill/SkillStore.vue'),
+          meta: { title: '技能商店' },
+        },
+        {
+          path: 'skill-management',
+          name: 'SkillManagement',
+          component: () => import('@/views/skill/SkillManagement.vue'),
+          meta: { title: '技能管理' },
+        },
       ],
     },
   ],

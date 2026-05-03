@@ -22,6 +22,7 @@ public class AgentDTO {
     private Integer maxTokens;
     private String systemPrompt;
     private List<Long> toolIds;
+    private List<String> skillIds;
     private String memoryType;
     private Integer maxIterations;
     private String hooksConfig;

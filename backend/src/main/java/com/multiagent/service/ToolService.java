@@ -23,6 +23,7 @@ import java.util.*;
 public class ToolService {
 
     private final ToolRepository toolRepository;
+    private final ToolExecutorService toolExecutorService;
 
     public PageResult<ToolEntity> list(int page, int size, String keyword) {
         PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
@@ -40,6 +41,10 @@ public class ToolService {
         builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_VIDEO, ToolEntity.Status.DELETED));
         builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_IMAGE, ToolEntity.Status.DELETED));
         builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_WECHAT, ToolEntity.Status.DELETED));
+        builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_FILE, ToolEntity.Status.DELETED));
+        builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_TERMINAL, ToolEntity.Status.DELETED));
+        builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_SEARCH, ToolEntity.Status.DELETED));
+        builtins.addAll(toolRepository.findByCategoryAndStatusNot(ToolEntity.ToolCategory.BUILTIN_PREVIEW, ToolEntity.Status.DELETED));
         return builtins;
     }
 
@@ -96,6 +101,15 @@ public class ToolService {
             throw new RuntimeException("请指定toolId或functionName");
         }
 
+        Map<String, Object> paramMap = new HashMap<>();
+        if (request.getParameters() != null && !request.getParameters().isBlank()) {
+            try {
+                paramMap = JSONUtil.toBean(request.getParameters(), Map.class);
+            } catch (Exception e) {
+                log.warn("解析参数失败，使用空参数", e);
+            }
+        }
+
         Map<String, Object> result = new HashMap<>();
         result.put("toolId", tool.getId());
         result.put("toolName", tool.getName());
@@ -113,12 +127,24 @@ public class ToolService {
             result.put("parameters", request.getParameters());
             result.put("status", "simulated_success");
             result.put("provider", "wechat");
+        } else if (tool.getCategory() == ToolEntity.ToolCategory.BUILTIN_FILE ||
+                   tool.getCategory() == ToolEntity.ToolCategory.BUILTIN_TERMINAL ||
+                   tool.getCategory() == ToolEntity.ToolCategory.BUILTIN_SEARCH ||
+                   tool.getCategory() == ToolEntity.ToolCategory.BUILTIN_PREVIEW) {
+            Map<String, Object> executionResult = toolExecutorService.execute(tool.getFunctionName(), paramMap);
+            result.putAll(executionResult);
+            result.put("status", "executed");
+            result.put("provider", "builtin");
         } else {
             result.put("parameters", request.getParameters());
             result.put("status", "ready_for_execution");
             result.put("implementation", tool.getImplementation());
         }
         return result;
+    }
+
+    public Map<String, Object> executeTool(String functionName, Map<String, Object> parameters) {
+        return toolExecutorService.execute(functionName, parameters);
     }
 
 

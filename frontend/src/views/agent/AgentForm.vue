@@ -40,6 +40,18 @@
           </a-form-item>
         </a-tab-pane>
 
+        <a-tab-pane key="skills" tab="技能绑定">
+          <a-form-item label="选择技能">
+            <a-select
+              v-model:value="selectedSkills"
+              mode="multiple"
+              placeholder="选择要绑定的技能"
+              :options="skillOptions"
+              style="width: 100%"
+            />
+          </a-form-item>
+        </a-tab-pane>
+
         <a-tab-pane key="advanced" tab="高级配置">
           <a-form-item label="温度">
             <a-slider v-model:value="form.temperature" :min="0" :max="2" :step="0.1" />
@@ -80,6 +92,7 @@ import { message } from 'ant-design-vue'
 import { agentApi } from '@/api/agent'
 import { mcpApi } from '@/api/mcp'
 import { toolApi } from '@/api/tool'
+import { skillApi } from '@/api/skill'
 import type { AgentForm as AgentFormType } from '@/api/types'
 
 const router = useRouter()
@@ -89,7 +102,9 @@ const activeTab = ref('basic')
 const submitting = ref(false)
 const modelOptions = ref<any[]>([])
 const toolOptions = ref<any[]>([])
+const skillOptions = ref<any[]>([])
 const selectedTools = ref<number[]>([])
+const selectedSkills = ref<string[]>([])
 
 const form = reactive<AgentFormType>({
   name: '', description: '', type: 'REACT', mcpConfigId: undefined,
@@ -98,12 +113,16 @@ const form = reactive<AgentFormType>({
 })
 
 onMounted(async () => {
-  const [models, tools] = await Promise.all([
+  const [models, tools, skillStatus] = await Promise.all([
     mcpApi.list({ page: 0, size: 100 }),
     toolApi.list({ page: 0, size: 100 }),
+    skillApi.getSkillSystemStatus().catch(() => null),
   ])
   modelOptions.value = models.records || []
   toolOptions.value = tools.records || []
+  if (skillStatus?.skillNames) {
+    skillOptions.value = skillStatus.skillNames.map(name => ({ label: name, value: name }))
+  }
 
   if (isEdit.value) {
     const agent = await agentApi.getById(Number(route.params.id))
@@ -121,13 +140,20 @@ onMounted(async () => {
         selectedTools.value = []
       }
     }
+    if (agent.skillIds) {
+      try {
+        selectedSkills.value = JSON.parse(agent.skillIds)
+      } catch {
+        selectedSkills.value = []
+      }
+    }
   }
 })
 
 const handleSubmit = async () => {
   submitting.value = true
   try {
-    const data = { ...form, toolIds: selectedTools.value }
+    const data = { ...form, toolIds: selectedTools.value, skillIds: selectedSkills.value }
     if (isEdit.value) {
       await agentApi.update(Number(route.params.id), data)
       message.success('更新成功')

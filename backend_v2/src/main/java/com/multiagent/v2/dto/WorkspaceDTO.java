@@ -18,6 +18,7 @@ public class WorkspaceDTO {
     private String outputConfig;
     private String sharedContext;
     private String toolPermissions;
+    private String localPath;
 
     @Data
     public static class AgentBinding {

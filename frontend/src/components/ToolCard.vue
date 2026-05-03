@@ -11,7 +11,7 @@
     </div>
     <h3 class="tool-name text-truncate">{{ tool.name }}</h3>
     <p class="tool-desc text-clamp-2">{{ tool.description || '暂无描述' }}</p>
-    <div class="tool-info">
+    <!-- <div class="tool-info">
       <div class="info-row">
         <span class="info-label">函数名</span>
         <code class="info-value mono">{{ tool.functionName || '-' }}</code>
@@ -24,7 +24,7 @@
         <span class="info-label">绑定智能体</span>
         <span class="info-value">{{ tool.bindCount || 0 }} 个</span>
       </div>
-    </div>
+    </div> -->
     <div class="tool-actions">
       <a-button size="small" type="primary" @click="$emit('test', tool)">测试</a-button>
       <a-button size="small" @click="$emit('edit', tool)">编辑</a-button>

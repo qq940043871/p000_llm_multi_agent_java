@@ -11,6 +11,10 @@
           <a-form-item label="描述">
             <a-textarea v-model:value="form.description" :rows="3" placeholder="描述" />
           </a-form-item>
+          <a-form-item label="本地路径">
+            <a-input v-model:value="form.localPath" placeholder="例如：D:/projects/my-project" />
+            <div class="form-tip">指定一个本地路径，后续所有文件操作都将在此路径内进行</div>
+          </a-form-item>
           <a-form-item label="协同模式">
             <a-radio-group v-model:value="form.mode">
               <a-radio-button value="ROUTING">路由调度</a-radio-button>
@@ -19,6 +23,33 @@
               <a-radio-button value="SUPERVISOR">主管模式</a-radio-button>
             </a-radio-group>
           </a-form-item>
+        </a-tab-pane>
+
+        <a-tab-pane key="ai-create" tab="AI 智能创建">
+          <a-form-item label="项目描述">
+            <a-textarea 
+              v-model:value="aiCreatePrompt" 
+              :rows="6" 
+              placeholder="描述你想要创建的项目，例如：创建一个简单的 Vue 3 + Vite 项目，包含一个首页和关于页..." 
+            />
+          </a-form-item>
+          <a-form-item>
+            <a-button 
+              type="primary" 
+              :loading="aiCreating" 
+              @click="handleAiCreate"
+              :disabled="!aiCreatePrompt || aiCreatePrompt.trim() === ''"
+            >
+              <template #icon>
+                <RobotOutlined />
+              </template>
+              AI 智能创建
+            </a-button>
+          </a-form-item>
+          <div v-if="aiCreateResult" class="ai-create-result">
+            <a-divider orientation="left">AI 建议</a-divider>
+            <MarkdownRenderer :content="aiCreateResult" />
+          </div>
         </a-tab-pane>
 
         <a-tab-pane key="agents" tab="关联智能体">
@@ -70,8 +101,10 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
+import { RobotOutlined } from '@ant-design/icons-vue'
 import { workspaceApi } from '@/api/workspace'
 import { agentApi } from '@/api/agent'
+import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import type { WorkspaceForm as WorkspaceFormType, AgentBinding } from '@/api/types'
 
 const router = useRouter()
@@ -79,13 +112,17 @@ const route = useRoute()
 const isEdit = computed(() => !!route.params.id)
 const activeTab = ref('basic')
 const submitting = ref(false)
+const aiCreating = ref(false)
 const selectedAgents = ref<number[]>([])
 const agentOptions = ref<any[]>([])
 const agentBindings = ref<AgentBinding[]>([])
+const aiCreatePrompt = ref('')
+const aiCreateResult = ref('')
 
 const form = reactive<WorkspaceFormType>({
   name: '', description: '', mode: 'ROUTING',
   dispatchRules: '', outputConfig: '', sharedContext: '', toolPermissions: '',
+  localPath: '',
 })
 
 const bindingColumns = [
@@ -103,6 +140,7 @@ onMounted(async () => {
     Object.assign(form, {
       name: workspace.name, description: workspace.description, mode: workspace.mode,
       dispatchRules: workspace.dispatchRules, outputConfig: workspace.outputConfig,
+      localPath: workspace.localPath,
     })
     if (workspace.agentBindings) {
       try {
@@ -128,6 +166,54 @@ const handleAgentChange = (ids: number[]) => {
 const removeAgent = (index: number) => {
   const removed = agentBindings.value.splice(index, 1)
   selectedAgents.value = selectedAgents.value.filter((id) => id !== removed[0].agentId)
+}
+
+const handleAiCreate = async () => {
+  aiCreating.value = true
+  try {
+    // TODO: 调用 AI 创建接口，生成项目配置建议
+    // 暂时用模拟数据演示
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    aiCreateResult.value = `
+# AI 智能创建建议
+
+## 项目配置
+
+基于您的描述，我建议以下配置：
+
+**工作空间名称**：\`${form.name || 'My AI Project'}\`
+
+**协同模式**：\`SEQUENTIAL\`（串行协作）
+
+**本地路径**：\`${form.localPath || 'D:/projects/my-ai-project'}\`
+
+## 建议关联智能体
+
+1. **项目规划师** - 负责项目的整体规划和需求分析
+2. **代码生成师** - 负责生成项目的代码结构
+3. **代码审查师** - 负责代码审查和质量控制
+
+## 项目结构建议
+
+\`\`\`
+project/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   └── utils/
+├── tests/
+├── package.json
+└── README.md
+\`\`\`
+
+点击**保存**按钮即可创建工作空间！
+    `.trim()
+    message.success('AI 分析完成，请查看建议')
+  } catch (err) {
+    message.error('AI 创建失败，请稍后重试')
+  } finally {
+    aiCreating.value = false
+  }
 }
 
 const handleSubmit = async () => {
@@ -196,5 +282,24 @@ const handleSubmit = async () => {
 ::deep(.ant-table) {
   border-radius: var(--radius-md) !important;
   overflow: hidden;
+}
+
+.form-tip {
+  font-size: 12px;
+  color: var(--color-gray-500);
+  margin-top: 4px;
+}
+
+.ai-create-result {
+  margin-top: var(--space-4);
+  background: rgba(0, 240, 255, 0.03);
+  border: 1px solid rgba(0, 240, 255, 0.1);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+::deep(.ant-divider-horizontal.ant-divider-with-text) {
+  border-top: 1px solid rgba(0, 240, 255, 0.1);
+  color: var(--color-primary-500);
 }
 </style>

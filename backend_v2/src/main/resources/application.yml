@@ -44,7 +44,7 @@ spring:
         options:
           model: ${XIAOMI_MODEL:mimo-v2.5-pro}
           temperature: 0.7
-          max-tokens: 4096
+          max-tokens: 40960
       # 增加 HTTP 客户端超时配置
       rest-client:
         request-timeout: 300000
@@ -66,3 +66,23 @@ logging:
   level:
     com.multiagent: DEBUG
     org.springframework.ai: DEBUG
+
+volcengine:
+  image:
+    api-key: ${VOLCENGINE_API_KEY:}
+    base-url: https://ark.cn-beijing.volces.com/api/v3/images/generations
+    default-model: doubao-seedream-4-5-251128
+
+# Skills 配置
+skills:
+  enabled: true
+  # 技能来源：classpath (从 resources/skills 加载) 或 filesystem (从文件系统加载)
+  source: filesystem
+  # classpath 方式的技能路径
+  classpath:
+    path: skills
+  # filesystem 方式的项目技能目录
+  project:
+    directory: ./skills
+  # 自动重载技能（开发环境使用）
+  auto-reload: true

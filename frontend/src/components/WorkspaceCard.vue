@@ -6,12 +6,19 @@
       </div>
       <div class="ws-badges">
         <div v-if="workspace.isDefault" class="ws-default-badge">默认</div>
+        <div v-if="workspace.localPath" class="ws-path-badge">
+          <FolderOutlined /> 已绑定路径
+        </div>
         <div class="ws-mode-badge" :class="modeClass">{{ modeLabel }}</div>
       </div>
     </div>
     <h3 class="ws-name text-truncate">{{ workspace.name }}</h3>
     <p class="ws-desc text-clamp-2">{{ workspace.description || '暂无描述' }}</p>
     <div class="ws-info">
+      <div v-if="workspace.localPath" class="info-row">
+        <span class="info-label">本地路径</span>
+        <span class="info-value ws-path" :title="workspace.localPath">{{ workspace.localPath.length > 20 ? workspace.localPath.substring(0, 20) + '...' : workspace.localPath }}</span>
+      </div>
       <div class="info-row">
         <span class="info-label">协同模式</span>
         <span class="zs-tag" :class="modeTagClass">{{ modeLabel }}</span>
@@ -34,7 +41,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ClusterOutlined } from '@ant-design/icons-vue'
+import { ClusterOutlined, FolderOutlined } from '@ant-design/icons-vue'
 import type { Workspace } from '@/api/types'
 
 const props = defineProps<{ workspace: Workspace }>()
@@ -86,6 +93,7 @@ const formatTime = (t?: string) => {
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .ws-icon {
@@ -114,6 +122,18 @@ const formatTime = (t?: string) => {
   font-weight: var(--font-semibold);
   color: var(--color-warning-500);
   background: rgba(255, 204, 0, 0.1);
+}
+
+.ws-path-badge {
+  font-size: var(--text-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary-500);
+  background: rgba(0, 240, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .ws-mode-badge.routing { color: var(--color-primary-500); background: rgba(0, 240, 255, 0.1); }
@@ -167,6 +187,15 @@ const formatTime = (t?: string) => {
   font-size: var(--text-xs);
   color: var(--color-gray-700);
   font-weight: var(--font-semibold);
+}
+
+.info-value.ws-path {
+  color: var(--color-primary-500);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+  white-space: nowrap;
 }
 
 .zs-tag {

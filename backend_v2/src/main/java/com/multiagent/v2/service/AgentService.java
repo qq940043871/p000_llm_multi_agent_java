@@ -62,10 +62,13 @@ public class AgentService {
     @Transactional
     public AgentEntity create(AgentDTO dto) {
         AgentEntity entity = new AgentEntity();
-        BeanUtil.copyProperties(dto, entity, "toolIds", "type");
+        BeanUtil.copyProperties(dto, entity, "toolIds", "skillIds", "type");
         entity.setType(dto.getType() != null ? AgentEntity.AgentType.valueOf(dto.getType()) : AgentEntity.AgentType.REACT);
         if (dto.getToolIds() != null) {
             entity.setToolIds(JSONUtil.toJsonStr(dto.getToolIds()));
+        }
+        if (dto.getSkillIds() != null) {
+            entity.setSkillIds(JSONUtil.toJsonStr(dto.getSkillIds()));
         }
         entity.setVersion("2.0.0");
         return agentRepository.save(entity);
@@ -74,12 +77,15 @@ public class AgentService {
     @Transactional
     public AgentEntity update(Long id, AgentDTO dto) {
         AgentEntity entity = getById(id);
-        BeanUtil.copyProperties(dto, entity, "id", "createdAt", "createdBy", "toolIds", "type", "status");
+        BeanUtil.copyProperties(dto, entity, "id", "createdAt", "createdBy", "toolIds", "skillIds", "type", "status");
         if (dto.getType() != null) {
             entity.setType(AgentEntity.AgentType.valueOf(dto.getType()));
         }
         if (dto.getToolIds() != null) {
             entity.setToolIds(JSONUtil.toJsonStr(dto.getToolIds()));
+        }
+        if (dto.getSkillIds() != null) {
+            entity.setSkillIds(JSONUtil.toJsonStr(dto.getSkillIds()));
         }
         return agentRepository.save(entity);
     }
@@ -220,117 +226,30 @@ public class AgentService {
             long start = System.currentTimeMillis();
             ChatModel agentChatModel = createChatModelForAgent(agent);
             log.info("[Agent流式] ChatModel创建完成, modelClass={}", agentChatModel.getClass().getSimpleName());
+        
+        // 创建 ReactAgent
+        ReactAgent reactAgent = agentFactory.createReactAgent(agent, agentChatModel, null, null);
+            log.info("[Agent流式] ReactAgent创建完成, 开始调用call方法");
             
-            // 尝试检查是否有流式调用的能力
-            try {
-                // 首先尝试使用 StreamingChatModel 或者直接使用 ChatModel 的 stream 方法
-                // Spring AI 的 ChatModel 通常有 stream 方法
-                if (agentChatModel instanceof org.springframework.ai.chat.model.ChatModel) {
-                    // 先尝试直接调用 ChatModel 的 stream 方法（Spring AI 1.1.x+）
-                    try {
-                        // 构建系统提示词和用户消息
-                        String systemPrompt = agent.getSystemPrompt() != null && !agent.getSystemPrompt().isBlank() 
-                                ? agent.getSystemPrompt() 
-                                : agent.getPersona();
-                        
-                        // 先尝试使用反射查找是否有 stream 方法
-                        try {
-                            java.lang.reflect.Method streamMethod = agentChatModel.getClass().getMethod("stream", org.springframework.ai.chat.messages.Message[].class);
-                            if (streamMethod != null) {
-                                log.info("[Agent流式] 找到stream方法, 使用流式调用");
-                                // 构建消息
-                                java.util.List<org.springframework.ai.chat.messages.Message> messages = new java.util.ArrayList<>();
-                                if (systemPrompt != null && !systemPrompt.isBlank()) {
-                                    messages.add(new org.springframework.ai.chat.messages.SystemMessage(systemPrompt));
-                                }
-                                messages.add(new org.springframework.ai.chat.messages.UserMessage(input));
-                                
-                                // 调用 stream 方法
-                                Object streamResult = streamMethod.invoke(agentChatModel, (Object) messages.toArray(new org.springframework.ai.chat.messages.Message[0]));
-                                
-                                // 处理流式结果
-                                if (streamResult instanceof java.util.stream.Stream) {
-                                    java.util.stream.Stream<?> stream = (java.util.stream.Stream<?>) streamResult;
-                                    stream.forEach(chunk -> {
-                                        try {
-                                            String content = null;
-                                            // 尝试从 chunk 中获取文本内容
-                                            try {
-                                                java.lang.reflect.Method getResultMethod = chunk.getClass().getMethod("getResult");
-                                                Object result = getResultMethod.invoke(chunk);
-                                                if (result != null) {
-                                                    java.lang.reflect.Method getOutputMethod = result.getClass().getMethod("getOutput");
-                                                    Object output = getOutputMethod.invoke(result);
-                                                    if (output != null) {
-                                                        java.lang.reflect.Method getTextMethod = output.getClass().getMethod("getText");
-                                                        content = (String) getTextMethod.invoke(output);
-                                                    }
-                                                }
-                                            } catch (Exception e) {
-                                                // 尝试其他方式获取内容
-                                                try {
-                                                    java.lang.reflect.Method getOutputMethod = chunk.getClass().getMethod("getOutput");
-                                                    Object output = getOutputMethod.invoke(chunk);
-                                                    if (output != null) {
-                                                        java.lang.reflect.Method getTextMethod = output.getClass().getMethod("getText");
-                                                        content = (String) getTextMethod.invoke(output);
-                                                    }
-                                                } catch (Exception e2) {
-                                                    // 直接转换为字符串
-                                                    content = chunk.toString();
-                                                }
-                                            }
-                                            
-                                            if (content != null && !content.isBlank()) {
-                                                fullOutput.append(content);
-                                                emitter.send(SseEmitter.event()
-                                                        .name("chunk")
-                                                        .data(content));
-                                            }
-                                        } catch (IOException e) {
-                                            log.error("[Agent流式] 发送chunk失败", e);
-                                        }
-                                    });
-                                    log.info("[Agent流式] 流式调用完成, 已发送chunk数");
-                                }
-                            }
-                        } catch (NoSuchMethodException e) {
-                            // 如果没有 stream 方法，回退到原来的方法
-                            log.info("[Agent流式] ChatModel没有stream方法, 使用同步调用");
-                        }
-                    } catch (Exception e) {
-                        log.info("[Agent流式] 流式方法调用失败, 回退到同步调用: {}", e.getMessage());
-                    }
-                }
-            } catch (Exception e) {
-                log.info("[Agent流式] 流式不可用, 使用同步方法: {}", e.getMessage());
-            }
+            var response = reactAgent.call(input);
+            String output = response != null ? response.getText() : "";
             
-            // 如果没有成功获取流式输出，则使用同步方法并分块发送
-            if (fullOutput.length() == 0) {
-                log.info("[Agent流式] 使用同步调用+模拟流式输出");
-                ReactAgent reactAgent = agentFactory.createReactAgent(agent, agentChatModel);
-                log.info("[Agent流式] ReactAgent创建完成, 开始调用call方法");
-                var response = reactAgent.call(input);
-                String output = response != null ? response.getText() : "";
-                
-                log.info("[Agent流式] 同步调用完成, outputLength={}", output != null ? output.length() : 0);
-                log.debug("[Agent流式] 输出内容: {}", output != null && output.length() > 500 
-                        ? output.substring(0, 500) + "..." : output);
-                
-                // 将输出分成模拟的流式块发送
-                if (output != null && !output.isBlank()) {
-                    int chunkSize = 20;
-                    for (int i = 0; i < output.length(); i += chunkSize) {
-                        int end = Math.min(i + chunkSize, output.length());
-                        String chunk = output.substring(i, end);
-                        emitter.send(SseEmitter.event()
-                                .name("chunk")
-                                .data(chunk));
-                        Thread.sleep(50); // 模拟网络延迟
-                    }
-                    fullOutput.append(output);
+            log.info("[Agent流式] 同步调用完成, outputLength={}", output != null ? output.length() : 0);
+            log.debug("[Agent流式] 输出内容: {}", output != null && output.length() > 500 
+                    ? output.substring(0, 500) + "..." : output);
+            
+            // 将输出分成模拟的流式块发送
+            if (output != null && !output.isBlank()) {
+                int chunkSize = 20;
+                for (int i = 0; i < output.length(); i += chunkSize) {
+                    int end = Math.min(i + chunkSize, output.length());
+                    String chunk = output.substring(i, end);
+                    emitter.send(SseEmitter.event()
+                            .name("chunk")
+                            .data(chunk));
+                    Thread.sleep(30); // 模拟网络延迟
                 }
+                fullOutput.append(output);
             }
             
             long latencyMs = System.currentTimeMillis() - start;
@@ -357,6 +276,15 @@ public class AgentService {
             chatMessageRepository.save(buildMessage(finalThreadId, agentId,
                     ChatMessageEntity.MessageType.SYSTEM, "执行错误: " + e.getMessage(), null));
         }
+    }
+    
+    private String escapeJson(String text) {
+        if (text == null) return "";
+        return text.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t");
     }
 
     private ChatMessageEntity buildMessage(String threadId, Long agentId,

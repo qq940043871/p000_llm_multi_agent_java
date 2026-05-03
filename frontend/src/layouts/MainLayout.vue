@@ -85,6 +85,7 @@ import {
   ClusterOutlined,
   SearchOutlined,
   BellOutlined,
+  AppstoreOutlined,
 } from '@ant-design/icons-vue'
 
 const router = useRouter()
@@ -94,6 +95,8 @@ const menuItems = [
   { path: '/dashboard', label: '仪表盘', icon: DashboardOutlined, badge: '' },
   { path: '/agents', label: '智能体', icon: RobotOutlined, badge: '' },
   { path: '/tools', label: '工具箱', icon: ToolOutlined, badge: '' },
+  { path: '/skill-store', label: '技能商店', icon: AppstoreOutlined, badge: '' },
+  { path: '/skill-management', label: '技能管理', icon: ApiOutlined, badge: '' },
   { path: '/mcp', label: '模型中心', icon: ApiOutlined, badge: '' },
   { path: '/workspaces', label: '工作空间', icon: ClusterOutlined, badge: '' },
 ]

@@ -27,11 +27,50 @@
               <RobotOutlined v-else />
             </div>
             <div class="message-content">
-              <div class="message-text">{{ msg.content }}</div>
-              <div class="message-meta" v-if="msg.toolCalls">
-                <span class="tool-call-badge" v-for="(tc, i) in msg.toolCalls" :key="i">
-                  <ApiOutlined /> {{ tc.name }}
-                </span>
+              <div v-if="msg.role === 'user'" class="message-text">{{ msg.content }}</div>
+              <div v-else>
+                <!-- 思考过程展示 -->
+                <div v-if="msg.thinking && msg.thinking.length" class="thinking-section">
+                  <div class="thinking-header">
+                    <span class="thinking-icon">💭</span>
+                    <span class="thinking-title">思考过程</span>
+                  </div>
+                  <div class="thinking-list">
+                    <div v-for="(think, tIdx) in msg.thinking" :key="tIdx" class="thinking-item">
+                      <span class="thinking-count">第{{ think.callCount }}轮</span>
+                      <span class="thinking-content">{{ think.content }}</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- 工具调用展示 -->
+                <div v-if="msg.toolCalls && msg.toolCalls.length" class="tool-calls-section">
+                  <div class="tool-calls-header">
+                    <ApiOutlined class="tool-icon" />
+                    <span class="tool-calls-title">工具调用</span>
+                  </div>
+                  <div class="tool-calls-list">
+                    <div v-for="(tc, i) in msg.toolCalls" :key="i" class="tool-call-item">
+                      <div class="tool-call-header">
+                        <span class="tool-name">{{ tc.toolName }}</span>
+                        <span :class="['tool-status', tc.success ? 'success' : 'error']">
+                          {{ tc.success ? '✓ 成功' : '✗ 失败' }}
+                        </span>
+                      </div>
+                      <div v-if="tc.arguments" class="tool-args">
+                        <span class="args-label">参数:</span>
+                        <pre class="args-content">{{ JSON.stringify(tc.arguments, null, 2) }}</pre>
+                      </div>
+                      <div v-if="tc.output" class="tool-output">
+                        <span class="output-label">输出:</span>
+                        <div class="output-content">{{ tc.output }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 主要内容 -->
+                <div v-if="msg.content" class="message-text">
+                  <MarkdownRenderer :content="msg.content" />
+                </div>
               </div>
             </div>
           </div>
@@ -82,7 +121,11 @@
             </div>
             <div class="info-item">
               <span class="info-label">最大Token</span>
-              <span class="info-value mono">{{ agent?.maxTokens ?? 4096 }}</span>
+              <span class="info-value mono">{{ agent?.maxTokens ?? 40960 }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">最大迭代</span>
+              <span class="info-value mono">{{ agent?.maxIterations ?? 10 }}</span>
             </div>
           </div>
         </div>
@@ -95,7 +138,7 @@
           <div class="tools-list">
             <div v-for="(toolId, idx) in parsedToolIds" :key="idx" class="tool-item">
               <ApiOutlined class="tool-icon" />
-              <span class="tool-name">工具 #{{ toolId }}</span>
+              <span class="tool-name">{{ tools.get(toolId)?.name || `工具 #${toolId}` }}</span>
             </div>
           </div>
         </div>
@@ -125,17 +168,25 @@ import {
   SendOutlined, ApiOutlined, InfoCircleOutlined, ToolOutlined, BugOutlined,
 } from '@ant-design/icons-vue'
 import { agentApi } from '@/api/agent'
-import type { Agent } from '@/api/types'
+import { toolApi } from '@/api/tool'
+import type { Agent, Tool } from '@/api/types'
+import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 
 const router = useRouter()
 const route = useRoute()
 const agentId = Number(route.params.id)
 const agent = ref<Agent | null>(null)
+const tools = ref<Map<number, Tool>>(new Map()) // 存储工具ID → 工具详情的映射
 const messagesRef = ref<HTMLElement>()
 const inputText = ref('')
 const streaming = ref(false)
 const threadId = ref<string | undefined>()
-const messages = ref<Array<{ role: string; content: string; toolCalls?: any[] }>>([])
+const messages = ref<Array<{ 
+  role: string; 
+  content: string; 
+  toolCalls?: any[]; 
+  thinking?: any[] 
+}>>([])
 const debugLogs = ref<Array<{ time: string; level: string; message: string }>>([])
 
 const parsedToolIds = computed(() => {
@@ -147,8 +198,25 @@ const parsedToolIds = computed(() => {
   }
 })
 
+const loadTools = async (ids: number[]) => {
+  const newTools = new Map<number, Tool>()
+  for (const id of ids) {
+    try {
+      const tool = await toolApi.getById(id)
+      newTools.set(id, tool)
+    } catch (e) {
+      console.error(`Failed to load tool ${id}`, e)
+    }
+  }
+  tools.value = newTools
+}
+
 onMounted(async () => {
   agent.value = await agentApi.getById(agentId)
+  // 加载工具详情
+  if (parsedToolIds.value.length > 0) {
+    await loadTools(parsedToolIds.value)
+  }
 })
 
 const scrollToBottom = () => {
@@ -178,7 +246,8 @@ const handleSend = async () => {
     messages.value.push({
       role: 'assistant',
       content: '',
-      toolCalls: undefined,
+      toolCalls: [],
+      thinking: [],
     })
 
     try {
@@ -191,6 +260,53 @@ const handleSend = async () => {
         } else if (event === 'chunk') {
           messages.value[assistantMsgIndex].content += data
           scrollToBottom()
+        } else if (event === 'thinking') {
+          try {
+            const thinkingData = JSON.parse(data)
+            messages.value[assistantMsgIndex].thinking?.push({
+              callCount: thinkingData.callCount,
+              content: thinkingData.content,
+            })
+            addLog('info', `[思考] 第${thinkingData.callCount}轮: ${thinkingData.content}`)
+            scrollToBottom()
+          } catch (e) {
+            console.error('解析thinking事件失败', e)
+          }
+        } else if (event === 'tool-call') {
+          try {
+            const toolData = JSON.parse(data)
+            messages.value[assistantMsgIndex].toolCalls?.push({
+              toolName: toolData.toolName,
+              arguments: toolData.arguments,
+              success: null,
+              output: null,
+            })
+            addLog('info', `[工具调用] ${toolData.toolName}`)
+            scrollToBottom()
+          } catch (e) {
+            console.error('解析tool-call事件失败', e)
+          }
+        } else if (event === 'tool-result') {
+          try {
+            const toolData = JSON.parse(data)
+            const toolCalls = messages.value[assistantMsgIndex].toolCalls
+            if (toolCalls && toolCalls.length > 0) {
+              const lastCall = toolCalls[toolCalls.length - 1]
+              if (lastCall.toolName === toolData.toolName) {
+                lastCall.success = toolData.success
+                lastCall.output = toolData.output
+              }
+            }
+            addLog(toolData.success ? 'info' : 'error', 
+              `[工具结果] ${toolData.toolName}: ${toolData.success ? '成功' : '失败'}`)
+            scrollToBottom()
+          } catch (e) {
+            console.error('解析tool-result事件失败', e)
+          }
+        } else if (event === 'agent-start') {
+          addLog('info', `[智能体] 开始执行`)
+        } else if (event === 'agent-end') {
+          addLog('info', `[智能体] 执行完成`)
         } else if (event === 'done') {
           try {
             const done = JSON.parse(data)
@@ -359,9 +475,9 @@ const handleSend = async () => {
 }
 
 .message-item.assistant .message-text {
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(6, 11, 24, 0.95);
   border: 1px solid rgba(139, 92, 246, 0.2);
-  color: var(--color-gray-800);
+  min-height: 40px;
 }
 
 .message-meta {

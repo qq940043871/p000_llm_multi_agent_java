@@ -39,6 +39,9 @@ public class WorkspaceEntity extends BaseEntity {
     @Column(nullable = false)
     private Boolean isDefault = false;
 
+    @Column(length = 1024)
+    private String localPath;
+
     public enum CollaborationMode {
         ROUTING, SEQUENTIAL, PARALLEL, SUPERVISOR, LOOP
     }

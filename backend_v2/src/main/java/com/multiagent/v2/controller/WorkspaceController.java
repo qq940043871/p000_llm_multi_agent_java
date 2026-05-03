@@ -2,6 +2,7 @@ package com.multiagent.v2.controller;
 
 import com.multiagent.v2.common.result.PageResult;
 import com.multiagent.v2.common.result.R;
+import com.multiagent.v2.dto.FileTreeNode;
 import com.multiagent.v2.dto.TaskRequest;
 import com.multiagent.v2.dto.WorkspaceDTO;
 import com.multiagent.v2.entity.TaskExecutionEntity;
@@ -98,5 +99,30 @@ public class WorkspaceController {
             }
         });
         return emitter;
+    }
+
+    @PutMapping("/{id}/bind-path")
+    public R<WorkspaceEntity> bindLocalPath(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        String localPath = body.get("localPath");
+        return R.ok(workspaceService.bindLocalPath(id, localPath));
+    }
+
+    @DeleteMapping("/{id}/bind-path")
+    public R<WorkspaceEntity> unbindLocalPath(@PathVariable Long id) {
+        return R.ok(workspaceService.unbindLocalPath(id));
+    }
+
+    @GetMapping("/{id}/tree")
+    public R<FileTreeNode> getTreeStructure(
+            @PathVariable Long id,
+            @RequestParam(required = false) Integer maxDepth) {
+        return R.ok(workspaceService.getTreeStructure(id, maxDepth));
+    }
+
+    @GetMapping("/{id}/file-content")
+    public R<Map<String, Object>> getFileContent(
+            @PathVariable Long id,
+            @RequestParam String path) {
+        return R.ok(workspaceService.getFileContent(id, path));
     }
 }

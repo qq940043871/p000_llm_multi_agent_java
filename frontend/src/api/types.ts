@@ -25,6 +25,7 @@ export interface Agent {
   maxTokens: number
   systemPrompt: string
   toolIds: string
+  skillIds: string
   memoryType: string
   maxIterations: number
   hooksConfig: string
@@ -48,6 +49,7 @@ export interface AgentForm {
   maxTokens?: number
   systemPrompt?: string
   toolIds?: number[]
+  skillIds?: string[]
   memoryType?: string
   maxIterations?: number
   hooksConfig?: string
@@ -138,6 +140,7 @@ export interface Workspace {
   status: string
   createdAt: string
   updatedAt: string
+  localPath?: string
 }
 
 export interface WorkspaceForm {
@@ -149,6 +152,7 @@ export interface WorkspaceForm {
   outputConfig?: string
   sharedContext?: string
   toolPermissions?: string
+  localPath?: string
 }
 
 export interface TaskExecution {

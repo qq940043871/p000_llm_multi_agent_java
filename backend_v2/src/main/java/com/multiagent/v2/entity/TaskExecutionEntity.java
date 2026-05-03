@@ -1,6 +1,7 @@
 package com.multiagent.v2.entity;
 
 import com.multiagent.v2.common.entity.BaseEntity;
+import com.multiagent.v2.entity.converter.ExecutionStatusConverter;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -26,7 +27,7 @@ public class TaskExecutionEntity extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String output;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ExecutionStatusConverter.class)
     @Column(length = 32)
     private ExecutionStatus executionStatus = ExecutionStatus.PENDING;
 
